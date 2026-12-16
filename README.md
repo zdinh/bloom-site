@@ -4,11 +4,11 @@ Static clone of [superbloom.company](https://www.superbloom.company/) for free h
 
 ## Pages
 
-- `index.html` — Home
+- `index.html` — Home (includes Contact section)
 - `services.html` — Services
 - `bloom.html` — Bloom platform
 - `about.html` — About + projects
-- `contact.html` — Contact form UI (email wiring still TODO)
+- `contact.html` — Redirects to `index.html#contact`
 
 ## Local preview
 
@@ -34,8 +34,44 @@ After Pages is live:
 2. In your DNS provider, point the domain to GitHub Pages.
 3. In **Settings → Pages**, confirm the custom domain and enable HTTPS.
 
-## Contact form (Formspree)
+## Contact form (Supabase Edge Function + Resend)
 
-1. Create a form at [formspree.io](https://formspree.io) with recipient `zack@superbloom.company`.
-2. Copy the form ID from the endpoint (`https://formspree.io/f/xxxxxx`).
-3. In `contact.html`, replace `FORM_ID` in the form `action` URL.
+The contact form posts to a Supabase Edge Function that emails `zack@superbloom.company` via Resend (same mail stack as bloom-web).
+
+Function source: `supabase/functions/contact/`  
+Endpoint: `https://rwpiuaaqoefpbnximrsq.supabase.co/functions/v1/contact`
+
+### One-time setup
+
+1. Install the [Supabase CLI](https://supabase.com/docs/guides/cli) and log in:
+
+   ```bash
+   supabase login
+   supabase link --project-ref rwpiuaaqoefpbnximrsq
+   ```
+
+2. Set the Resend API key secret (same value as bloom-web `BLOOM_RESEND_API_KEY`):
+
+   ```bash
+   supabase secrets set RESEND_API_KEY="re_..."
+   ```
+
+   Or in the Supabase Dashboard: **Project Settings → Edge Functions → Secrets**.
+
+   From/to addresses are hardcoded in the function (`alerts@superbloom.company` → `zack@superbloom.company`).
+
+3. Deploy the function:
+
+   ```bash
+   supabase functions deploy contact
+   ```
+
+   `supabase/config.toml` already sets `verify_jwt = false` so the public site can call it without embedding keys.
+
+4. Submit a test message on the live site and confirm the email arrives.
+
+### Notes
+
+- Reply-To on the outbound email is the visitor’s address.
+- A hidden honeypot field (`_gotcha`) drops obvious bot spam.
+- CORS allows `www.superbloom.company`, `superbloom.company`, and common localhost preview ports.

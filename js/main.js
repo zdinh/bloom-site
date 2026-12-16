@@ -226,16 +226,17 @@
     }
   }
 
-  // Contact form → Formspree
+  // Contact form → Supabase Edge Function → Resend
   const form = document.querySelector('.contact-form');
   form?.addEventListener('submit', async (event) => {
     event.preventDefault();
     const note = document.querySelector('.contact-submit .form-note');
     const button = document.querySelector('.contact-submit button[type="submit"]');
-    if (!form.action.includes('/f/') || form.action.endsWith('/FORM_ID')) {
+    const endpoint = (form.getAttribute('action') || '').trim();
+    if (!endpoint || endpoint.includes('FORM_ID') || endpoint.includes('formspree.io')) {
       if (note) {
         note.textContent =
-          'Formspree is not configured yet. Add your form ID in the contact section.';
+          'Contact form is not configured yet. Deploy the Supabase contact function.';
       }
       return;
     }
@@ -243,11 +244,21 @@
     if (button) button.disabled = true;
     if (note) note.textContent = 'Sending…';
 
+    const body = {
+      email: form.email?.value?.trim() || '',
+      message: form.message?.value?.trim() || '',
+      _subject: form._subject?.value || 'Superbloom website contact',
+      _gotcha: form._gotcha?.value || '',
+    };
+
     try {
-      const response = await fetch(form.action, {
+      const response = await fetch(endpoint, {
         method: 'POST',
-        body: new FormData(form),
-        headers: { Accept: 'application/json' },
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(body),
       });
       if (response.ok) {
         form.reset();

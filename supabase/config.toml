@@ -1,0 +1,5 @@
+# Supabase project linked for Edge Functions (bloom / bloom-web shared project).
+# Project URL: https://rwpiuaaqoefpbnximrsq.supabase.co
+
+[functions.contact]
+verify_jwt = false
