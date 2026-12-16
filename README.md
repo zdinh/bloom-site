@@ -1,6 +1,6 @@
 # Superbloom Geographics
 
-Static clone of [superbloom.company](https://www.superbloom.company/) for free hosting on GitHub Pages.
+Static marketing site for Superbloom Geographics, hosted on GitHub Pages at [site.superbloom.company](https://site.superbloom.company/).
 
 ## Pages
 
@@ -26,13 +26,17 @@ npx --yes serve .
 4. Choose branch `main` (or `master`) and folder `/ (root)`.
 5. Save. The site will be at `https://<username>.github.io/<repo>/`.
 
-### Custom domain (optional)
+### Custom domain (`site.superbloom.company`)
 
-After Pages is live:
+The repo includes a `CNAME` for `site.superbloom.company`.
 
-1. Add a `CNAME` file in the repo root containing `www.superbloom.company` (or your domain).
-2. In your DNS provider, point the domain to GitHub Pages.
-3. In **Settings → Pages**, confirm the custom domain and enable HTTPS.
+1. At your DNS provider, add a **CNAME** record:
+   - **Name / host:** `site`
+   - **Value / target:** `zdinh.github.io`
+2. In the GitHub repo: **Settings → Pages → Custom domain** → `site.superbloom.company` → Save.
+3. Wait for DNS to propagate, then enable **Enforce HTTPS**.
+
+Until DNS is ready, the site remains at `https://zdinh.github.io/bloom-site/`.
 
 ## Contact form (Supabase Edge Function + Resend)
 
@@ -74,4 +78,4 @@ Endpoint: `https://rwpiuaaqoefpbnximrsq.supabase.co/functions/v1/contact`
 
 - Reply-To on the outbound email is the visitor’s address.
 - A hidden honeypot field (`_gotcha`) drops obvious bot spam.
-- CORS allows `zdinh.github.io`, `www.superbloom.company`, `superbloom.company`, and common localhost preview ports.
+- CORS allows `site.superbloom.company`, `zdinh.github.io`, `www.superbloom.company`, `superbloom.company`, and common localhost preview ports.

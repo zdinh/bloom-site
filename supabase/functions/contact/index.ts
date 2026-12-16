@@ -12,6 +12,7 @@ const MAX_EMAIL_LEN = 254;
 const MAX_MESSAGE_LEN = 5000;
 
 const ALLOWED_ORIGINS = new Set([
+  "https://site.superbloom.company",
   "https://zdinh.github.io",
   "https://www.superbloom.company",
   "https://superbloom.company",
