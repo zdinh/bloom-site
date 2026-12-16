@@ -74,4 +74,4 @@ Endpoint: `https://rwpiuaaqoefpbnximrsq.supabase.co/functions/v1/contact`
 
 - Reply-To on the outbound email is the visitor’s address.
 - A hidden honeypot field (`_gotcha`) drops obvious bot spam.
-- CORS allows `www.superbloom.company`, `superbloom.company`, and common localhost preview ports.
+- CORS allows `zdinh.github.io`, `www.superbloom.company`, `superbloom.company`, and common localhost preview ports.
