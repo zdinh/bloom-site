@@ -34,6 +34,8 @@ After Pages is live:
 2. In your DNS provider, point the domain to GitHub Pages.
 3. In **Settings → Pages**, confirm the custom domain and enable HTTPS.
 
-## Contact form
+## Contact form (Formspree)
 
-The contact page UI matches the current site (First Name, Last Name, Email, Message). Submissions are not emailed yet — next step is Formspree, Basin, Getform, or a tiny serverless function.
+1. Create a form at [formspree.io](https://formspree.io) with recipient `zack@superbloom.company`.
+2. Copy the form ID from the endpoint (`https://formspree.io/f/xxxxxx`).
+3. In `contact.html`, replace `FORM_ID` in the form `action` URL.
