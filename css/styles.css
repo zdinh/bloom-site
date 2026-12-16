@@ -19,6 +19,7 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: var(--header-h);
 }
 
 body {
@@ -275,6 +276,11 @@ main {
 
 .page {
   padding: calc(var(--header-h) + 2.5rem) 1.5rem 4rem;
+  scroll-margin-top: var(--header-h);
+}
+
+#home {
+  scroll-margin-top: 0;
 }
 
 .page-inner {
@@ -866,9 +872,6 @@ main {
   color: #777;
 }
 
-body.page-home .site-footer {
-  display: none;
-}
 
 /* Motion */
 @keyframes fadeUp {
@@ -903,6 +906,10 @@ body.page-home .site-footer {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
   *,
   *::before,
   *::after {

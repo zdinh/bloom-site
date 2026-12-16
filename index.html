@@ -9,10 +9,10 @@
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body class="page-home">
-  <a class="skip-link" href="#content">Skip to Content</a>
+  <a class="skip-link" href="#home">Skip to Content</a>
 
   <header class="site-header">
-    <a class="brand" href="index.html">
+    <a class="brand" href="#home">
       <img src="assets/logo.png" alt="" width="36" height="36" />
       <span class="brand-name">Superbloom Geographics</span>
     </a>
@@ -23,21 +23,21 @@
 
   <nav id="site-nav" class="nav-overlay" aria-label="Primary">
     <ul class="nav-list">
-      <li><a href="index.html" aria-current="page">Home</a></li>
-      <li><a href="services.html">Services</a></li>
-      <li><a href="bloom.html">Bloom</a></li>
-      <li><a href="about.html">About</a></li>
-      <li><a href="contact.html">Contact</a></li>
+      <li><a href="#home">Home</a></li>
+      <li><a href="#services">Services</a></li>
+      <li><a href="#bloom">Bloom</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#contact">Contact</a></li>
     </ul>
     <div class="nav-social">
       <a href="https://www.instagram.com/superbloom_geographics" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zm5 5a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm6.5-.9a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2zM12 9a3 3 0 1 1 0 6 3 3 0 0 1 0-6z"/></svg>
       </a>
-      </div>
+    </div>
   </nav>
 
   <main id="content">
-    <section class="hero" aria-label="Hero">
+    <section id="home" class="hero" aria-label="Home">
       <div class="hero-media">
         <img src="assets/hero.jpg" alt="Landscape with wildflowers under an open sky" />
       </div>
@@ -49,8 +49,346 @@
         </h1>
       </div>
     </section>
+
+    <section id="services" class="page" aria-label="Services">
+      <div class="page-inner">
+        <h1 class="page-title">Services</h1>
+
+        <div class="services-grid">
+          <section class="service-block prose">
+            <h2 class="section-heading">Site mapping</h2>
+            <p>
+              We visit sites to collect high precision spatial data of existing conditions, natural resources,
+              infrastructure assets and more with centimeter-accurate drone mapping (UAS) and satellite positioning
+              (GPS) instruments.
+            </p>
+            <p>
+              All data is stored in
+              <a href="#bloom">Bloom, our online geospatial platform</a>.
+            </p>
+            <figure class="media">
+              <img src="assets/services-mapping.png" alt="Aerial site mapping with annotated survey markers and plant locations" />
+            </figure>
+          </section>
+
+          <section class="service-block prose">
+            <h2 class="section-heading">Site analysis</h2>
+            <p>
+              We leverage <a href="#bloom">Bloom’s analytics</a> to rapidly produce site analysis reports and
+              custom spatial analysis for ecological restoration, climate resiliency, and urban planning purposes at
+              any scale.
+            </p>
+            <p>We also offer custom solutions for automating routine and time-consuming tasks.</p>
+            <figure class="media">
+              <img src="assets/services-analysis.png" alt="Site analysis map with suitability layers and annotations" />
+            </figure>
+          </section>
+
+          <section class="service-block prose">
+            <h2 class="section-heading">Environmental monitoring</h2>
+            <p>
+              Data collected from repeat site visits is stored conveniently and securely in
+              <a href="#bloom">Bloom’s cloud storage system</a>.
+            </p>
+            <p>
+              We also provide custom solutions for asset management, reporting, and production of static and dynamic
+              maps.
+            </p>
+            <figure class="media">
+              <img src="assets/services-monitoring.png" alt="Environmental monitoring visualization over a landscape" />
+            </figure>
+          </section>
+        </div>
+
+        <div class="btn-wrap btn-wrap-center">
+          <a class="btn" href="#contact">Request a quote</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="bloom" class="page" aria-label="Bloom">
+      <div class="page-inner">
+        <div class="bloom-layout">
+          <h1 class="page-title">
+            Bloom site analysis and<br />
+            environmental monitoring platform
+          </h1>
+
+          <figure class="media">
+            <img src="assets/bloom.gif" alt="Bloom platform interface showing geospatial layers and map analytics" />
+          </figure>
+
+          <div class="prose">
+            <p>
+              Bloom is your organization’s central hub for geospatial data. Built on a secure, cloud-based
+              architecture, it ensures your critical information is always backed up and protected. Access and
+              visualize your data from any internet-connected device—no specialized software or complex installations
+              required. Access to Bloom is standard for all Superbloom clients.
+            </p>
+          </div>
+        </div>
+
+        <div class="btn-wrap btn-wrap-center">
+          <a class="btn" href="https://app.superbloom.company" target="_blank" rel="noopener noreferrer">Access Bloom</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="about" class="page" aria-label="About">
+      <div class="page-inner about-page">
+        <h1 class="page-title">About us</h1>
+
+        <section class="project-carousel" aria-label="Selected projects">
+          <div class="project-viewport">
+          <div class="project-track">
+            <article class="project-card">
+              <h2 class="section-heading">Multi-benefit evaluation system</h2>
+              <p>
+                Prototyping an interactive web tool that evaluates and ranks LA County infrastructure projects on
+                multi-benefit climate resilience, community engagement, and equity across stormwater, parks, transit,
+                and housing.
+              </p>
+              <p class="project-meta">Client: LA Waterkeeper / IJLA<br />Status: Active</p>
+              <figure class="media">
+                <img src="assets/services-mapping.png" alt="Multi-benefit evaluation system map visualization" />
+              </figure>
+            </article>
+
+            <article class="project-card">
+              <h2 class="section-heading">Geospatial support for academia</h2>
+              <p>
+                Providing geospatial support for a graduate-level course in landscape architecture and environmental
+                planning, focusing on integrating ecological science into urban planning solutions.
+              </p>
+              <p class="project-meta">Client: UC Berkeley / LAEP / LDARCH 201<br />Status: Active</p>
+              <figure class="media">
+                <img src="assets/services-analysis.png" alt="Geospatial academic support map with layered analysis" />
+              </figure>
+            </article>
+
+            <article class="project-card">
+              <h2 class="section-heading">Documenting community-led rewilding</h2>
+              <p>
+                Documenting community-led native plant restoration work at Ernest E. Debs Regional Park with high
+                precision drone and GPS mapping of existing conditions and locations of planted plants.
+              </p>
+              <p class="project-meta">Client: Rewilding Deb’s Park<br />Status: Active</p>
+              <figure class="media">
+                <img src="assets/about-map.png" alt="Drone and GPS mapping of restoration plantings" />
+              </figure>
+            </article>
+
+            <article class="project-card">
+              <h2 class="section-heading">High Desert Restoration Project</h2>
+              <p>
+                Native plant restoration of a 5-acre high-desert property in Antelope Valley, leveraging high
+                precision drone and GPS mapping for environmental monitoring.
+              </p>
+              <p class="project-meta">LAND/LAB: Superbloom’s Landscape Laboratory<br />Status: Active</p>
+              <figure class="media">
+                <img src="assets/services-monitoring.png" alt="High desert restoration site analysis" />
+              </figure>
+            </article>
+
+            <article class="project-card">
+              <h2 class="section-heading">Drone pilot for wetland research</h2>
+              <p>
+                In a year-long vegetation monitoring campaign, 20 UAS surveys were conducted at 4 locations in the
+                Sacramento-San Joaquin Delta as part of NASA funded research to understand the carbon storage
+                potential of wetlands.
+              </p>
+              <p class="project-meta">Client: Dronova Lab, UC Berkeley<br />Status: Complete</p>
+              <figure class="media">
+                <img src="assets/project-wetland.jpg" alt="Wetland research survey site" />
+              </figure>
+            </article>
+
+            <article class="project-card">
+              <h2 class="section-heading">Workforce housing on public land</h2>
+              <p>
+                Identified locations for 170,000 affordable homes on land owned by SF Bay Area public agencies
+                through suitability analysis on 2 million parcels across nine counties.
+              </p>
+              <p class="project-meta">Client: Metropolitan Transportation Commission<br />Status: Complete</p>
+              <figure class="media">
+                <img src="assets/project-millbrae.jpg" alt="Urban site related to workforce housing analysis" />
+              </figure>
+            </article>
+
+            <article class="project-card">
+              <h2 class="section-heading">Site discovery for utility-scale solar</h2>
+              <p>
+                Conducted site discovery campaigns across the US that resulted in the identification of numerous
+                sites for utility-scale solar. These projects now produce enough electricity to power 400,000 homes.
+              </p>
+              <p class="project-meta">Client: Intersect Power (acquired by Google/Alphabet in 2025)<br />Status: Complete</p>
+              <figure class="media">
+                <img src="assets/project-solar.jpg" alt="Utility-scale solar landscape" />
+              </figure>
+            </article>
+
+            <article class="project-card">
+              <h2 class="section-heading">Agricultural insights from satellite imagery</h2>
+              <p>
+                Developed remote sensing pipelines for country-scale agriculture monitoring for sustainable sourcing
+                (deforestation-free palm oil) and commodities trading for the largest private US company.
+              </p>
+              <p class="project-meta">Client: Cargill Inc.<br />Status: Complete</p>
+              <figure class="media">
+                <img src="assets/project-fish.gif" alt="Agricultural monitoring from satellite imagery" />
+              </figure>
+            </article>
+
+            <article class="project-card">
+              <h2 class="section-heading">Mapping fish farms with AI</h2>
+              <p>
+                Located 6,600 fish farming cages in Greece by training and deploying deep learning model on satellite
+                imagery. Estimated environmental impact based on bioenergetic model, water temperature, ocean current,
+                and bathymetry.
+              </p>
+              <p class="project-meta">UC Berkeley Masters Thesis<br />Status: Complete</p>
+              <figure class="media">
+                <img src="assets/project-mbes.png" alt="AI detection of fish farming cages from satellite imagery" />
+              </figure>
+            </article>
+
+            <article class="project-card">
+              <h2 class="section-heading">Enhancing seafood integrity with GIS data</h2>
+              <p>
+                Awarded a total of $155k in funding to develop satellite-derived Key Data Elements to enhance the
+                integrity of seafood certification programs established by the World Wildlife Fund.
+              </p>
+              <p class="project-meta">Client: Aquaculture Stewardship Council<br />Status: Complete</p>
+              <figure class="media">
+                <img src="assets/project-seafood.gif" alt="Seafood integrity geospatial analysis visualization" />
+              </figure>
+            </article>
+
+            <article class="project-card">
+              <h2 class="section-heading">Ferry network expansion analysis</h2>
+              <p>
+                106 public docks were analyzed to identify the most suitable locations for expanding ferry service.
+                14 locations within 15 minutes driving distance of half a million people were selected as prime
+                locations for future ferry service.
+              </p>
+              <p class="project-meta">UC Berkeley GIS Project (C188)<br />Status: Complete</p>
+              <figure class="media">
+                <img src="assets/project-ferry.jpg" alt="Bay Area ferry access analysis map" />
+              </figure>
+            </article>
+          </div>
+          </div>
+
+          <div class="carousel-nav">
+            <button class="carousel-btn prev" type="button" aria-label="Previous">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+            </button>
+            <button class="carousel-btn next" type="button" aria-label="Next">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </button>
+          </div>
+        </section>
+
+        <div class="about-body">
+          <section class="about-section">
+            <h2>Mission</h2>
+            <p>
+              Superbloom specializes in site mapping, spatial analysis, and environmental monitoring. Our mission is
+              to help firms bloom by removing the complexity of spatial data. As your external geospatial team, we
+              eliminate the burden of specialized hiring, software expenses, and operational distractions.
+            </p>
+          </section>
+
+          <section class="about-section">
+            <h2>Service Area</h2>
+            <p>
+              We’re based in Los Angeles, California and offer on-site mapping services throughout Southern California
+              and on a selective basis in the San Francisco Bay Area. Our services not requiring site visits are
+              available for any location.
+            </p>
+          </section>
+
+          <section class="about-section">
+            <h2>Credentials</h2>
+            <ul class="cred-list">
+              <li>
+                <a href="https://www.gisci.org/Want-to-be-a-GISP/What-is-a-GISP" target="_blank" rel="noopener noreferrer">
+                  GISP certified GIS professional
+                </a>
+              </li>
+              <li>FAA Part 107 (UAS drone pilot)</li>
+            </ul>
+          </section>
+
+          <section class="about-section">
+            <h2>Team</h2>
+            <div class="team">
+              <img src="assets/zack.png" alt="Portrait of Zack Dinh" />
+              <div>
+                <h3>Zack Dinh, GISP</h3>
+                <p>
+                  After a decade supporting urban planning, renewable energy, and food systems projects, Zack launched
+                  Superbloom to offer cutting edge geospatial services to organizations working to enhance our
+                  environment and communities.
+                </p>
+                <p>
+                  <a href="https://zackdinh.com/geographer.html" target="_blank" rel="noopener noreferrer">Resume »</a>
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <section class="disclaimer">
+            <h2 class="section-heading">Disclaimer</h2>
+            <p>
+              Superbloom Geographics provides high-precision spatial data for planning and conceptual design purposes
+              only. We do not provide professional land surveying, boundary line determination, or construction staking
+              services requiring a licensed Professional Land Surveyor.
+            </p>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact" class="page" aria-label="Contact">
+      <div class="page-inner">
+        <h1 class="page-title">Contact us</h1>
+
+        <form id="contact-form" class="contact-form" action="https://formspree.io/f/meakzaqv" method="POST">
+          <input type="hidden" name="_subject" value="Superbloom website contact" />
+          <div class="contact-fields">
+            <div class="form-row">
+              <div class="field">
+                <label for="email">Email</label>
+                <input id="email" name="email" type="email" required autocomplete="email" />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="field">
+                <label for="message">Message</label>
+                <textarea id="message" name="message" required></textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="hp" aria-hidden="true">
+            <label for="_gotcha">Company</label>
+            <input id="_gotcha" name="_gotcha" type="text" tabindex="-1" autocomplete="off" />
+          </div>
+        </form>
+
+        <div class="btn-wrap btn-wrap-center contact-submit">
+          <button class="btn" type="submit" form="contact-form">Submit</button>
+          <p class="form-note" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
   </main>
 
+  <footer class="site-footer">
+    <p>&copy; Superbloom Geographics</p>
+  </footer>
   <script src="js/main.js"></script>
 </body>
 </html>
