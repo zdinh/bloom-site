@@ -22,6 +22,7 @@
       body.style.top = '';
       document.documentElement.style.setProperty('--sbw', '0px');
       if (restoreScroll) window.scrollTo(0, menuScrollY);
+      syncPageScrollbarWidth();
     }
     header?.classList.toggle('menu-open', open);
     overlay?.classList.toggle('is-open', open);
@@ -100,6 +101,13 @@
 
   const splash = document.getElementById('home');
 
+  function syncPageScrollbarWidth() {
+    // While the menu locks body scroll, keep the last measured width to avoid a jump.
+    if (body.classList.contains('menu-open')) return;
+    const sbw = Math.max(0, window.innerWidth - document.documentElement.clientWidth);
+    document.documentElement.style.setProperty('--sbw-page', `${sbw}px`);
+  }
+
   function onScroll() {
     const scrolled = window.scrollY > 12;
     body.classList.toggle('scrolled', scrolled);
@@ -114,9 +122,13 @@
     body.classList.toggle('show-header-brand', showBrand);
   }
 
+  syncPageScrollbarWidth();
   onScroll();
   window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', onScroll, { passive: true });
+  window.addEventListener('resize', () => {
+    syncPageScrollbarWidth();
+    onScroll();
+  }, { passive: true });
 
   if (sections.length && 'IntersectionObserver' in window) {
     const observer = new IntersectionObserver(
