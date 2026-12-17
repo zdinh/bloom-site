@@ -1,6 +1,6 @@
 # Superbloom Geographics
 
-Static marketing site for Superbloom Geographics, hosted on GitHub Pages at [site.superbloom.company](https://site.superbloom.company/).
+Static marketing site for Superbloom Geographics, hosted on GitHub Pages at [superbloom.company](https://superbloom.company/) (`site.` and `www.` redirect there).
 
 ## Pages
 
@@ -27,17 +27,35 @@ npx --yes serve .
 4. Choose branch `main` (or `master`) and folder `/ (root)`.
 5. Save. The site will be at `https://<username>.github.io/<repo>/`.
 
-### Custom domain (`site.superbloom.company`)
+### Custom domain (`superbloom.company`)
 
-The repo includes a `CNAME` for `site.superbloom.company`.
+The repo `CNAME` is the apex domain `superbloom.company`.
 
-1. At your DNS provider, add a **CNAME** record:
-   - **Name / host:** `site`
-   - **Value / target:** `zdinh.github.io`
-2. In the GitHub repo: **Settings → Pages → Custom domain** → `site.superbloom.company` → Save.
-3. Wait for DNS to propagate, then enable **Enforce HTTPS**.
+#### Cutover from Squarespace (checklist)
 
-Until DNS is ready, the site remains at `https://zdinh.github.io/bloom-site/`.
+**Do not touch MX / email records** — only change web (`A` / `AAAA` / `CNAME` for the site). Keep existing mail DNS as-is.
+
+1. **GitHub first** (before DNS): repo **Settings → Pages → Custom domain** → `superbloom.company` → Save.  
+   Also add `www.superbloom.company` and `site.superbloom.company` if GitHub offers extra domains / redirects (so old links keep working).
+2. Enable **Enforce HTTPS** after DNS checks green (can take a bit after step 3).
+3. **DNS** (at the registrar / wherever Squarespace pointed the domain — often Squarespace DNS or the registrar):
+   - Remove Squarespace web records for the apex / `www` (Squarespace `A`/`CNAME`/`ANAME` used for the website only).
+   - Apex `superbloom.company` — four **A** records:
+
+     | Type | Host | Value |
+     | --- | --- | --- |
+     | A | `@` | `185.199.108.153` |
+     | A | `@` | `185.199.109.153` |
+     | A | `@` | `185.199.110.153` |
+     | A | `@` | `185.199.111.153` |
+
+   - Optional IPv6 **AAAA** for `@`: `2606:50c0:8000::153`, `2606:50c0:8001::153`, `2606:50c0:8002::153`, `2606:50c0:8003::153`
+   - `www` — **CNAME** → `zdinh.github.io`
+   - Keep `site` — **CNAME** → `zdinh.github.io` (existing marketing subdomain)
+4. In Squarespace: disconnect / remove the domain from the Squarespace site once DNS points at GitHub (avoids Squarespace reclaiming it).
+5. Verify: `https://superbloom.company`, `https://www.superbloom.company`, `https://site.superbloom.company` all show this site; Bloom launch still works.
+
+Until DNS is ready, the site remains at `https://zdinh.github.io/bloom-site/` and `https://site.superbloom.company`.
 
 ## Contact form (Supabase Edge Function + Resend)
 
