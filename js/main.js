@@ -8,20 +8,17 @@
     .map((id) => document.getElementById(id))
     .filter(Boolean);
 
-  let menuScrollY = 0;
-
-  function setMenu(open, { restoreScroll = true } = {}) {
+  function setMenu(open) {
+    const root = document.documentElement;
     if (open) {
-      const sbw = Math.max(0, window.innerWidth - document.documentElement.clientWidth);
-      document.documentElement.style.setProperty('--sbw', `${sbw}px`);
-      menuScrollY = window.scrollY;
-      body.style.top = `-${menuScrollY}px`;
+      const sbw = Math.max(0, window.innerWidth - root.clientWidth);
+      root.style.setProperty('--sbw', `${sbw}px`);
+      root.classList.add('menu-open');
       body.classList.add('menu-open');
     } else {
+      root.classList.remove('menu-open');
       body.classList.remove('menu-open');
-      body.style.top = '';
-      document.documentElement.style.setProperty('--sbw', '0px');
-      if (restoreScroll) window.scrollTo(0, menuScrollY);
+      root.style.setProperty('--sbw', '0px');
       syncPageScrollbarWidth();
     }
     header?.classList.toggle('menu-open', open);
@@ -35,9 +32,7 @@
     if (!target) return;
 
     const wasOpen = body.classList.contains('menu-open');
-    if (wasOpen) {
-      setMenu(false, { restoreScroll: true });
-    }
+    if (wasOpen) setMenu(false);
 
     const go = () => {
       target.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -45,7 +40,7 @@
       setActiveNav(id);
     };
 
-    // Let the fixed-body unlock settle before scrolling to the target.
+    // Let overflow unlock settle before scrolling to the target.
     if (wasOpen) {
       requestAnimationFrame(() => requestAnimationFrame(go));
     } else {

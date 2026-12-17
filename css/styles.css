@@ -36,15 +36,19 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-body.menu-open {
-  position: fixed;
-  left: 0;
-  width: 100%;
+/* Lock scroll without position:fixed (avoids scrollY→0→restore jump). */
+html.menu-open,
+html.menu-open body {
   overflow: hidden;
+  overscroll-behavior: none;
+}
+
+html.menu-open body {
   padding-right: var(--sbw, 0px);
 }
 
-body.menu-open .site-header {
+html.menu-open .site-header {
+  /* Scrollbar is gone while menu is open; keep hamburger from jumping. */
   padding-right: calc(var(--header-inline) + var(--sbw, 0px));
 }
 
@@ -83,15 +87,19 @@ button {
 
 /* Header */
 .site-header {
-  --header-inline: 1.25rem;
+  /* 1rem inset in the client box (left of classic scrollbar). bloom-web mirrors this. */
+  --header-inline: 1rem;
   position: fixed;
-  inset: 0 0 auto;
+  top: 0;
+  left: 0;
+  right: 0;
   z-index: 100;
   height: var(--header-h);
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 0 var(--header-inline);
+  box-sizing: border-box;
   transition: background 0.35s var(--ease), color 0.35s var(--ease), box-shadow 0.35s var(--ease);
 }
 
@@ -1068,11 +1076,6 @@ body.page-home {
 }
 
 @media (min-width: 900px) {
-  .site-header {
-    --header-inline: 2rem;
-    padding: 0 var(--header-inline);
-  }
-
   .brand-name {
     font-size: 1rem;
   }
