@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@200;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
 
 :root {
   --bg: #f6f3ec; /* match bloom splash / app login */
@@ -105,11 +105,19 @@ body.page-home:not(.scrolled) .site-header:not(.menu-open) {
   box-shadow: none;
 }
 
+/* Splash cover already centers the brand — fade header logo in later on scroll. */
+body.page-home:not(.show-header-brand) .site-header:not(.menu-open) .brand {
+  opacity: 0;
+  pointer-events: none;
+}
+
 .brand {
   display: inline-flex;
   align-items: center;
   gap: 0.75rem;
   text-decoration: none;
+  opacity: 1;
+  transition: opacity 0.35s var(--ease);
 }
 
 .brand img {
@@ -412,7 +420,79 @@ main {
   margin-top: 2.5rem;
 }
 
-/* Home hero */
+/* Splash cover — match bloom launch/login brand block (logo + title only) */
+.site-splash {
+  min-height: 100vh;
+  min-height: 100svh;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 0 1rem;
+  box-sizing: border-box;
+  background: var(--bg);
+  color: var(--ink);
+  overflow: hidden;
+}
+
+.site-splash-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: max-content;
+  max-width: 100%;
+  min-width: 0;
+  padding: 2rem;
+  box-sizing: border-box;
+}
+
+.site-splash-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  text-align: center;
+}
+
+.site-splash-icon {
+  display: block;
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  color: var(--ink);
+  background-color: currentColor;
+  pointer-events: none;
+  mask: url('../assets/logo.png') center / contain no-repeat;
+  -webkit-mask: url('../assets/logo.png') center / contain no-repeat;
+}
+
+.site-splash-title {
+  margin: 0;
+  font-family: 'Roboto Mono', ui-monospace, Menlo, Consolas, monospace;
+  font-size: clamp(0.875rem, 3.6vw, 1.5rem);
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: normal;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--ink);
+  text-align: center;
+}
+
+@media (max-width: 767px) {
+  .site-splash-card {
+    padding: 1rem 0;
+  }
+
+  .site-splash-title {
+    font-size: clamp(0.7rem, 4.2vw, 1.125rem);
+  }
+}
+
+/* Photo story (former home hero) */
 .hero {
   position: relative;
   min-height: 100vh;

@@ -98,14 +98,25 @@
     if (event.key === 'Escape') setMenu(false);
   });
 
+  const splash = document.getElementById('home');
+
   function onScroll() {
     const scrolled = window.scrollY > 12;
     body.classList.toggle('scrolled', scrolled);
     header?.classList.toggle('is-solid', scrolled);
+
+    // Header brand fades in only after most of the splash cover is past.
+    let showBrand = scrolled;
+    if (splash) {
+      const threshold = Math.max(160, splash.offsetHeight * 0.8);
+      showBrand = window.scrollY >= threshold;
+    }
+    body.classList.toggle('show-header-brand', showBrand);
   }
 
   onScroll();
   window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll, { passive: true });
 
   if (sections.length && 'IntersectionObserver' in window) {
     const observer = new IntersectionObserver(
