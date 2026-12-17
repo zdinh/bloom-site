@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en" data-styling="on" data-theme="light" data-skin="ink">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Starting Bloom… — Superbloom Geographics</title>
+  <link rel="icon" href="assets/favicon.ico" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@200;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    /*
+      Matches bloom-web login / cold-start splash layout so the handoff to
+      app.superbloom.company feels continuous after /bloom-ready succeeds.
+    */
+    @view-transition {
+      navigation: auto;
+    }
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+      animation-duration: 0.45s;
+      animation-timing-function: ease;
+    }
+
+    :root {
+      --bloom-color-light-grey: #f6f3ec;
+      --bloom-color-black: #000000;
+    }
+
+    html {
+      height: 100%;
+      height: -webkit-fill-available;
+      height: 100svh;
+      overflow: hidden;
+      line-height: 1.5;
+      font-weight: 200;
+      font-family: "Roboto Mono", ui-monospace, Menlo, Consolas, monospace;
+    }
+
+    body.app-login {
+      margin: 0;
+      height: 100%;
+      height: -webkit-fill-available;
+      height: 100svh;
+      min-height: 100%;
+      min-height: -webkit-fill-available;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      background: var(--bloom-color-light-grey);
+      color: var(--bloom-color-black);
+      font-family: "Roboto Mono", ui-monospace, Menlo, Consolas, monospace;
+      font-weight: 200;
+      line-height: 1.5;
+    }
+
+    body.app-login .login-main {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      display: flex;
+      justify-content: center;
+      padding: 0 1rem;
+      box-sizing: border-box;
+    }
+
+    body.app-login .login-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: max-content;
+      max-width: 100%;
+      min-width: 0;
+      padding: 2rem;
+      box-sizing: border-box;
+      border-radius: 8px;
+    }
+
+    body.app-login .login-brand {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      margin: 0 auto 1.5rem;
+      text-align: center;
+    }
+
+    body.app-login .login-brand-icon {
+      display: block;
+      flex: 0 0 auto;
+      width: 40px;
+      height: 40px;
+      color: var(--bloom-color-black);
+      background-color: currentColor;
+      pointer-events: none;
+      mask: url("assets/logo.png") center / contain no-repeat;
+      -webkit-mask: url("assets/logo.png") center / contain no-repeat;
+    }
+
+    body.app-login h1.font-title {
+      margin: 0;
+      font-family: "Roboto Mono", ui-monospace, Menlo, Consolas, monospace;
+      font-size: clamp(0.875rem, 3.6vw, 1.5rem);
+      font-weight: 700;
+      line-height: 1.5;
+      letter-spacing: normal;
+      text-transform: uppercase;
+      white-space: nowrap;
+      color: var(--bloom-color-black);
+      text-align: center;
+    }
+
+    body.app-login .login-actions {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+      width: max-content;
+      max-width: 100%;
+    }
+
+    body.app-login .login-actions-spacer {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+      width: max-content;
+      max-width: 100%;
+      visibility: hidden;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    body.app-login .login-options-heading {
+      margin: 0 0 0.25rem;
+      font-family: "Roboto Mono", ui-monospace, Menlo, Consolas, monospace;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      line-height: 1.5;
+      text-transform: uppercase;
+      color: var(--bloom-color-black);
+      text-align: center;
+    }
+
+    body.app-login .login-provider-row {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: center;
+      gap: 1.25rem;
+      flex-wrap: wrap;
+    }
+
+    body.app-login .login-btn--icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 2rem;
+      height: 2rem;
+      flex: 0 0 auto;
+    }
+
+    body.app-login .login-btn--label {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "Roboto Mono", ui-monospace, Menlo, Consolas, monospace;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      line-height: 1.2;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    body.app-login .login-actions-boot {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+      width: 100%;
+      pointer-events: none;
+      opacity: 1;
+      transition: opacity 0.4s ease;
+    }
+
+    html.is-leaving body.app-login .login-actions-boot {
+      opacity: 0;
+    }
+    html.is-leaving body.app-login {
+      transition: opacity 0.35s ease 0.15s;
+      opacity: 0;
+    }
+
+    body.app-login .boot-heading-slot {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 0 0.25rem;
+      min-height: calc(0.75rem * 1.5);
+      width: 100%;
+    }
+
+    body.app-login .boot-row-slot {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: center;
+      min-height: 2rem;
+      width: 100%;
+    }
+
+    .boot-spinner {
+      box-sizing: border-box;
+      flex-shrink: 0;
+      width: 1.5rem;
+      height: 1.5rem;
+      border: 2px solid rgba(0, 0, 0, 0.15);
+      border-top-color: var(--bloom-color-black);
+      border-radius: 50%;
+      animation: boot-spin 0.95s linear infinite;
+    }
+
+    .boot-status {
+      margin: 0;
+      font-family: "Roboto Mono", ui-monospace, Menlo, Consolas, monospace;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      line-height: 1.2;
+      text-transform: uppercase;
+      color: var(--bloom-color-black);
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    @keyframes boot-spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @media (max-width: 767px) {
+      body.app-login .login-main {
+        padding: 0 1rem;
+      }
+      body.app-login .login-card {
+        padding: 1rem 0;
+      }
+      body.app-login h1.font-title {
+        font-size: clamp(0.7rem, 4.2vw, 1.125rem);
+      }
+    }
+  </style>
+</head>
+<body class="app-login">
+  <main class="login-main">
+    <div class="login-card">
+      <div class="login-brand">
+        <span class="login-brand-icon" aria-hidden="true"></span>
+        <h1 class="font-title">Superbloom Geographics</h1>
+      </div>
+      <div class="login-actions" role="status" aria-live="polite" aria-busy="true">
+        <div class="login-actions-spacer" aria-hidden="true">
+          <h2 class="login-options-heading">Sign in options</h2>
+          <div class="login-provider-row">
+            <span class="login-btn--icon"></span>
+            <span class="login-btn--icon"></span>
+            <span class="login-btn--label">Email link</span>
+          </div>
+        </div>
+        <div class="login-actions-boot">
+          <div class="boot-heading-slot">
+            <span class="boot-spinner" aria-hidden="true"></span>
+          </div>
+          <div class="boot-row-slot">
+            <p id="status" class="boot-status">Starting…</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+  <script>
+    (function () {
+      var APP_ORIGIN = "https://app.superbloom.company";
+      var READY_URL = APP_ORIGIN + "/bloom-ready";
+      var params = new URLSearchParams(location.search);
+      var statusEl = document.getElementById("status");
+      var previewMode = params.get("preview") || "";
+
+      if (previewMode === "1") {
+        if (statusEl) statusEl.textContent = "Starting…";
+        document.title = "Splash preview — Superbloom Geographics";
+        return;
+      }
+
+      var started = Date.now();
+      var attempt = 0;
+      var maxMs = 60000;
+      var almostReadyMs = 15000;
+      var leaving = false;
+
+      function setStatus(text) {
+        if (statusEl) statusEl.textContent = text;
+      }
+
+      function go() {
+        if (leaving) return;
+        leaving = true;
+        try {
+          sessionStorage.setItem("bloom_gate_handoff", "1");
+        } catch (e) { /* ignore */ }
+        document.documentElement.classList.add("is-leaving");
+        window.setTimeout(function () {
+          location.replace(APP_ORIGIN + "/");
+        }, 420);
+      }
+
+      function tick() {
+        attempt += 1;
+        var elapsed = Date.now() - started;
+        if (elapsed > almostReadyMs) setStatus("Almost ready…");
+        if (elapsed > maxMs) {
+          setStatus("Taking longer than usual — opening…");
+          go();
+          return;
+        }
+        var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+        var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 20000) : null;
+        fetch(READY_URL, {
+          method: "GET",
+          cache: "no-store",
+          mode: "cors",
+          credentials: "omit",
+          signal: ctrl ? ctrl.signal : undefined,
+          headers: { Accept: "application/json" }
+        })
+          .then(function (res) {
+            if (timer) clearTimeout(timer);
+            if (res.ok) {
+              go();
+              return;
+            }
+            schedule();
+          })
+          .catch(function () {
+            if (timer) clearTimeout(timer);
+            schedule();
+          });
+      }
+
+      function schedule() {
+        var delay = attempt < 3 ? 800 : 1500;
+        setTimeout(tick, delay);
+      }
+
+      tick();
+    })();
+  </script>
+</body>
+</html>

@@ -5,6 +5,7 @@ Static marketing site for Superbloom Geographics, hosted on GitHub Pages at [sit
 ## Pages
 
 - `index.html` — Home (includes Contact section)
+- `launch.html` — Bloom cold-start splash (wakes `app.superbloom.company`, then redirects)
 - `services.html` — Services
 - `bloom.html` — Bloom platform
 - `about.html` — About + projects
