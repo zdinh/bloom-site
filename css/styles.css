@@ -29,7 +29,7 @@ body {
   margin: 0;
   min-height: 100vh;
   font-family: 'Roboto Mono', ui-monospace, monospace;
-  font-size: 15px;
+  font-size: 12px;
   line-height: 1.65;
   color: var(--ink);
   background: var(--bg);
@@ -43,14 +43,8 @@ html.menu-open body {
   overscroll-behavior: none;
 }
 
-html.menu-open body {
-  padding-right: var(--sbw, 0px);
-}
-
-html.menu-open .site-header {
-  /* Scrollbar is gone while menu is open; keep hamburger from jumping. */
-  padding-right: calc(var(--header-inline) + var(--sbw, 0px));
-}
+/* Scrollbar jump is handled by scrollbar-gutter: stable — do not add
+   menu-open padding or the close icon shifts left of the hamburger. */
 
 img {
   max-width: 100%;
@@ -213,7 +207,7 @@ body.page-home:not(.show-header-brand) .site-header:not(.menu-open) .brand {
   width: 22px;
   height: 0;
   border-top: 2px solid currentColor;
-  transform-origin: center;
+  transform-origin: center center;
   transition: transform 0.35s var(--ease), top 0.35s var(--ease);
 }
 
@@ -255,8 +249,6 @@ body.page-home:not(.show-header-brand) .site-header:not(.menu-open) .brand {
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
-  /* Match page content center when scrollbar is locked away */
-  padding-right: var(--sbw, 0px);
 }
 
 .nav-list {
@@ -336,8 +328,29 @@ main {
 }
 
 .page {
-  padding: calc(var(--header-h) + 2.5rem) 1.5rem 4rem;
-  scroll-margin-top: var(--header-h);
+  padding: calc(var(--header-h) + 4rem) 1.5rem 4rem;
+  scroll-margin-top: calc(var(--header-h) + 40px);
+}
+
+#bloom,
+#about,
+#contact {
+  position: relative;
+}
+
+#bloom::before,
+#about::before,
+#contact::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  /* Same stroke as .field input underline. */
+  width: min(calc(100% - 3rem), var(--max));
+  height: 0;
+  border-top: 1px solid var(--line);
+  background: none;
 }
 
 #home {
@@ -365,7 +378,7 @@ main {
   text-align: center;
   font-family: 'Space Grotesk', sans-serif;
   font-weight: 600;
-  font-size: clamp(1.35rem, 3vw, 1.75rem);
+  font-size: 24px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -689,7 +702,7 @@ body.page-home {
   }
 
   .services-grid .prose p {
-    font-size: 0.88rem;
+    font-size: 12px;
     line-height: 1.6;
   }
 }
@@ -737,6 +750,7 @@ body.page-home {
 .project-carousel {
   position: relative;
   margin: 0 0 4rem;
+  container-type: inline-size;
 }
 
 .project-viewport {
@@ -781,7 +795,7 @@ body.page-home {
 
 .project-meta {
   margin: 0 0 0.5rem;
-  font-size: 0.85rem;
+  font-size: 12px;
   color: #555;
 }
 
@@ -810,7 +824,24 @@ body.page-home {
   display: flex;
   justify-content: center;
   gap: 0.75rem;
-  margin-top: 1.75rem;
+  /* Mobile: sit in the gap between copy and the square image (not below). */
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100cqw + 0.35rem);
+  margin: 0;
+  z-index: 2;
+}
+
+@media (max-width: 899px) {
+  /* Keep images on a shared baseline so arrow position stays put across slides. */
+  .project-card .project-meta {
+    margin-bottom: 3.5rem;
+  }
+
+  .project-card .media {
+    margin-top: auto;
+  }
 }
 
 .carousel-btn {
@@ -880,18 +911,22 @@ body.page-home {
   width: 100%;
 }
 
+.team img {
+  width: 100%;
+  max-width: none;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+
 @media (min-width: 720px) {
   .team {
     grid-template-columns: 200px 1fr;
     align-items: start;
   }
-}
 
-.team img {
-  width: 100%;
-  max-width: 220px;
-  aspect-ratio: 1;
-  object-fit: cover;
+  .team img {
+    max-width: 220px;
+  }
 }
 
 .team h3 {
@@ -903,9 +938,7 @@ body.page-home {
 .disclaimer {
   margin-top: 3rem;
   padding-top: 1.5rem;
-  border-top: 1px solid #e5e5e5;
-  font-size: 0.85rem;
-  color: #666;
+  font-size: 10px;
   max-width: none;
   width: 100%;
 }
@@ -915,12 +948,18 @@ body.page-home {
     max-width: 1200px;
   }
 
+  #bloom::before,
+  #about::before,
+  #contact::before {
+    width: min(calc(100% - 4rem - 6.5rem), calc(1200px - 6.5rem));
+  }
+
   .project-card .section-heading {
     font-size: 0.95rem;
   }
 
   .project-card > p {
-    font-size: 0.88rem;
+    font-size: 12px;
     line-height: 1.6;
   }
 

@@ -11,14 +11,11 @@
   function setMenu(open) {
     const root = document.documentElement;
     if (open) {
-      const sbw = Math.max(0, window.innerWidth - root.clientWidth);
-      root.style.setProperty('--sbw', `${sbw}px`);
       root.classList.add('menu-open');
       body.classList.add('menu-open');
     } else {
       root.classList.remove('menu-open');
       body.classList.remove('menu-open');
-      root.style.setProperty('--sbw', '0px');
       syncPageScrollbarWidth();
     }
     header?.classList.toggle('menu-open', open);
@@ -26,6 +23,15 @@
     toggle?.setAttribute('aria-expanded', String(open));
     toggle?.setAttribute('aria-label', open ? 'Close Menu' : 'Open Menu');
   }
+
+  function headerOffset() {
+    const raw = getComputedStyle(document.documentElement).getPropertyValue('--header-h');
+    const parsed = parseFloat(raw);
+    return Number.isFinite(parsed) ? parsed : (header?.offsetHeight || 72);
+  }
+
+  // Extra space below the fixed header when landing on non-home sections.
+  const SECTION_TOP_GAP = 40;
 
   function scrollToSection(id) {
     const target = document.getElementById(id);
@@ -35,12 +41,20 @@
     if (wasOpen) setMenu(false);
 
     const go = () => {
-      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (id === 'home') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        // Land on the section title with breathing room under the header.
+        const anchor = target.querySelector('.page-title') || target;
+        const top =
+          anchor.getBoundingClientRect().top + window.scrollY - headerOffset() - SECTION_TOP_GAP;
+        window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+      }
       history.replaceState(null, '', `#${id}`);
       setActiveNav(id);
     };
 
-    // Let overflow unlock settle before scrolling to the target.
+    // Let overflow unlock settle before measuring/scrolling.
     if (wasOpen) {
       requestAnimationFrame(() => requestAnimationFrame(go));
     } else {
