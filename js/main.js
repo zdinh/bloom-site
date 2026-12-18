@@ -167,23 +167,56 @@
 
       const cards = Array.from(track.children);
       const GAP = 32;
+      const TRANSITION_MS = 350;
       let index = setSize; // start on the real middle set
       let cardWidth = 0;
+      let layoutWidth = -1;
       let animating = false;
+      let animTimer = 0;
+      let dragX = 0;
+      let pointerId = null;
+      let startX = 0;
+      let startY = 0;
+      let dragging = false;
+      let axis = null; // 'x' | 'y' once gesture direction is known
 
       const perView = () => (viewport.clientWidth >= 800 ? 3 : 1);
 
-      function offsetFor(i) {
-        return i * (cardWidth + GAP);
+      function offsetFor(i, extra = 0) {
+        return i * (cardWidth + GAP) - extra;
       }
 
-      function applyTransform(animate) {
-        track.style.transition = animate ? '' : 'none';
-        track.style.transform = `translateX(-${offsetFor(index)}px)`;
+      function applyTransform(animate, extra = 0) {
+        track.style.transition = animate ? `transform ${TRANSITION_MS}ms ease` : 'none';
+        track.style.transform = `translateX(-${offsetFor(index, extra)}px)`;
         if (!animate) {
           void track.offsetWidth;
-          track.style.transition = '';
         }
+      }
+
+      function clearAnimTimer() {
+        if (animTimer) {
+          window.clearTimeout(animTimer);
+          animTimer = 0;
+        }
+      }
+
+      function normalizeIndex() {
+        // Jump from clone strip back into the real middle set (seamless loop)
+        if (index >= setSize * 2) {
+          index -= setSize;
+          applyTransform(false);
+        } else if (index < setSize) {
+          index += setSize;
+          applyTransform(false);
+        }
+      }
+
+      function unlock() {
+        if (!animating) return;
+        clearAnimTimer();
+        normalizeIndex();
+        animating = false;
       }
 
       function equalizeHeights() {
@@ -199,9 +232,18 @@
         });
       }
 
-      function layout() {
+      function layout({ force = false } = {}) {
+        const width = viewport.clientWidth;
+        // Ignore height-only resizes (images / equalizeHeights). Those used to
+        // re-enter layout mid-slide, cancel the transition, and stick buttons.
+        if (!force && width === layoutWidth && cardWidth) {
+          equalizeHeights();
+          return;
+        }
+        layoutWidth = width;
+
         const count = perView();
-        cardWidth = (viewport.clientWidth - GAP * (count - 1)) / count;
+        cardWidth = (width - GAP * (count - 1)) / count;
         cards.forEach((card) => {
           card.style.flex = `0 0 ${cardWidth}px`;
           card.style.width = `${cardWidth}px`;
@@ -210,37 +252,125 @@
         equalizeHeights();
         // Keep index inside middle strip after resize
         if (index < setSize || index >= setSize * 2) {
-          index = setSize + (index % setSize);
+          index = setSize + (((index % setSize) + setSize) % setSize);
         }
-        applyTransform(false);
+        dragX = 0;
+        clearAnimTimer();
         animating = false;
+        applyTransform(false);
       }
 
       function move(delta) {
-        if (animating || !cardWidth) return;
+        if (animating || !cardWidth || dragging) return;
         animating = true;
         index += delta;
         applyTransform(true);
+        // Mobile Safari often skips transitionend — always unlock on a timer
+        clearAnimTimer();
+        animTimer = window.setTimeout(unlock, TRANSITION_MS + 100);
       }
 
       track.addEventListener('transitionend', (event) => {
         if (event.target !== track || event.propertyName !== 'transform') return;
-        // Seamlessly jump back into the middle set when we slide into clones
-        if (index >= setSize * 2) {
-          index -= setSize;
-          applyTransform(false);
-        } else if (index < setSize) {
-          index += setSize;
-          applyTransform(false);
-        }
-        animating = false;
+        unlock();
       });
+
+      function onPointerDown(event) {
+        if (animating || !cardWidth || event.button) return;
+        pointerId = event.pointerId;
+        startX = event.clientX;
+        startY = event.clientY;
+        dragX = 0;
+        dragging = false;
+        axis = null;
+        try {
+          viewport.setPointerCapture?.(pointerId);
+        } catch {
+          /* synthetic / unsupported capture */
+        }
+      }
+
+      function onPointerMove(event) {
+        if (pointerId !== event.pointerId || !cardWidth) return;
+        const dx = event.clientX - startX;
+        const dy = event.clientY - startY;
+
+        if (!axis) {
+          if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+          axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+          if (axis === 'y') {
+            try {
+              viewport.releasePointerCapture?.(pointerId);
+            } catch {
+              /* already released */
+            }
+            pointerId = null;
+            return;
+          }
+          dragging = true;
+        }
+
+        if (axis !== 'x') return;
+        event.preventDefault();
+        dragX = dx;
+        applyTransform(false, dragX);
+      }
+
+      function onPointerUp(event) {
+        if (pointerId !== event.pointerId) return;
+        const wasDragging = dragging;
+        const dx = dragX;
+        pointerId = null;
+        dragging = false;
+        axis = null;
+        dragX = 0;
+
+        if (!wasDragging) {
+          applyTransform(false);
+          return;
+        }
+
+        const threshold = Math.min(80, cardWidth * 0.18);
+        if (dx <= -threshold) {
+          move(1);
+        } else if (dx >= threshold) {
+          move(-1);
+        } else {
+          applyTransform(true);
+        }
+      }
+
+      function onPointerCancel(event) {
+        if (pointerId !== event.pointerId) return;
+        pointerId = null;
+        dragging = false;
+        axis = null;
+        dragX = 0;
+        applyTransform(true);
+      }
+
+      viewport.addEventListener('pointerdown', onPointerDown);
+      viewport.addEventListener('pointermove', onPointerMove, { passive: false });
+      viewport.addEventListener('pointerup', onPointerUp);
+      viewport.addEventListener('pointercancel', onPointerCancel);
 
       prevBtn.addEventListener('click', () => move(-1));
       nextBtn.addEventListener('click', () => move(1));
-      window.addEventListener('resize', layout);
-      window.addEventListener('load', layout);
-      requestAnimationFrame(layout);
+
+      // Heights only — do not reset the slide index / animation lock
+      track.querySelectorAll('img').forEach((img) => {
+        if (!img.complete) {
+          img.addEventListener('load', () => equalizeHeights(), { once: true });
+        }
+      });
+      window.addEventListener('load', () => layout({ force: true }));
+
+      if (typeof ResizeObserver !== 'undefined') {
+        new ResizeObserver(() => layout()).observe(viewport);
+      } else {
+        window.addEventListener('resize', () => layout());
+      }
+      requestAnimationFrame(() => layout({ force: true }));
     }
   }
 

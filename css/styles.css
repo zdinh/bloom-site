@@ -742,10 +742,19 @@ body.page-home {
 .project-viewport {
   overflow: hidden;
   width: 100%;
+  touch-action: pan-y;
+  cursor: grab;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.project-viewport:active {
+  cursor: grabbing;
 }
 
 .project-track {
   display: flex;
+  flex-wrap: nowrap;
   gap: 2rem;
   transition: transform 0.35s ease;
   will-change: transform;
@@ -792,6 +801,9 @@ body.page-home {
   object-fit: cover;
   object-position: center;
   background: #ececec;
+  -webkit-user-drag: none;
+  user-select: none;
+  pointer-events: none;
 }
 
 .carousel-nav {
