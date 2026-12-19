@@ -1,8 +1,8 @@
 @import url('https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@200;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
 
 :root {
-  --bg: #f6f3ec; /* match bloom splash / app login */
-  --bg-soft: #efebe3;
+  --bg: #ffffff; /* match bloom splash / app login */
+  --bg-soft: #ffffff;
   --ink: #000000;
   --muted: #333333;
   --line: #111111;
