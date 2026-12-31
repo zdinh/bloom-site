@@ -126,21 +126,29 @@ Deno.serve(async (req) => {
 
   const subject = (payload._subject ?? "Superbloom website contact").trim() ||
     "Superbloom website contact";
-  const intro = subject === "LAND/LAB application"
-    ? "LAND/LAB Application"
-    : "New message from the Superbloom website contact form.";
+  const isLandlab = subject === "LAND/LAB application";
 
-  const text = [
-    intro,
-    "",
-    `From: ${email}`,
-    "",
-    message,
-    "",
-    "—",
-    "Superbloom Geographics",
-    "https://www.superbloom.company/",
-  ].join("\n");
+  const text = (
+    isLandlab
+      ? [
+        message,
+        "",
+        "—",
+        "Superbloom Geographics",
+        "https://www.superbloom.company/",
+      ]
+      : [
+        "New message from the Superbloom website contact form.",
+        "",
+        `From: ${email}`,
+        "",
+        message,
+        "",
+        "—",
+        "Superbloom Geographics",
+        "https://www.superbloom.company/",
+      ]
+  ).join("\n");
 
   try {
     const res = await fetch(RESEND_API_URL, {
