@@ -388,6 +388,99 @@
     }
   }
 
+  // LAND/LAB photo carousel — same prev/next pattern as zackdinh.com
+  const landlabCarousel = document.querySelector('.landlab-hero.image-carousel');
+  if (landlabCarousel) {
+    const slides = Array.from(landlabCarousel.querySelectorAll('.image-carousel-slide'));
+    const prevBtn = landlabCarousel.querySelector('.image-carousel-control--prev');
+    const nextBtn = landlabCarousel.querySelector('.image-carousel-control--next');
+    let index = 0;
+
+    // Renumbering files keeps the same URLs, so reload the current image bytes.
+    const cacheBust = Date.now();
+    slides.forEach((slide) => {
+      const src = slide.getAttribute('src');
+      if (src) slide.src = `${src}?v=${cacheBust}`;
+    });
+
+    const paintedRect = (img) => {
+      const rect = img.getBoundingClientRect();
+      const naturalWidth = img.naturalWidth;
+      const naturalHeight = img.naturalHeight;
+      if (!naturalWidth || !naturalHeight || !rect.width || !rect.height) return rect;
+      const scale = Math.min(rect.width / naturalWidth, rect.height / naturalHeight);
+      const width = naturalWidth * scale;
+      const height = naturalHeight * scale;
+      return {
+        left: rect.left + (rect.width - width) / 2,
+        width,
+      };
+    };
+
+    const placeControls = () => {
+      const slide = slides[index];
+      if (!slide || !prevBtn || !nextBtn) return;
+      const carouselRect = landlabCarousel.getBoundingClientRect();
+      const imageRect = paintedRect(slide);
+      const inset = 12;
+      prevBtn.style.left = `${Math.max(inset, imageRect.left - carouselRect.left + inset)}px`;
+      nextBtn.style.right = `${Math.max(inset, carouselRect.right - (imageRect.left + imageRect.width) + inset)}px`;
+    };
+
+    const showSlide = (nextIndex) => {
+      if (slides.length < 2) return;
+      index = (nextIndex + slides.length) % slides.length;
+      slides.forEach((slide, i) => {
+        slide.hidden = i !== index;
+      });
+      placeControls();
+    };
+
+    prevBtn?.addEventListener('click', () => showSlide(index - 1));
+    nextBtn?.addEventListener('click', () => showSlide(index + 1));
+    slides.forEach((slide) => slide.addEventListener('load', placeControls));
+    window.addEventListener('resize', placeControls);
+    placeControls();
+
+    landlabCarousel.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        showSlide(index - 1);
+      } else if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        showSlide(index + 1);
+      }
+    });
+
+    let startX = 0;
+    let startY = 0;
+    let tracking = false;
+    landlabCarousel.addEventListener(
+      'touchstart',
+      (event) => {
+        if (event.touches.length !== 1) return;
+        startX = event.touches[0].clientX;
+        startY = event.touches[0].clientY;
+        tracking = true;
+      },
+      { passive: true }
+    );
+    landlabCarousel.addEventListener(
+      'touchend',
+      (event) => {
+        if (!tracking) return;
+        tracking = false;
+        const touch = event.changedTouches[0];
+        const deltaX = touch.clientX - startX;
+        const deltaY = touch.clientY - startY;
+        if (Math.abs(deltaX) < 48 || Math.abs(deltaX) < Math.abs(deltaY)) return;
+        if (deltaX < 0) showSlide(index + 1);
+        else showSlide(index - 1);
+      },
+      { passive: true }
+    );
+  }
+
   // Contact form → Supabase Edge Function → Resend
   const form = document.querySelector('.contact-form');
   form?.addEventListener('submit', async (event) => {
