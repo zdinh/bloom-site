@@ -1007,6 +1007,110 @@ body.page-home {
   text-align: center;
 }
 
+.contact-lead p {
+  margin: 0 0 1rem;
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+.contact-lead p:last-child {
+  margin-bottom: 0;
+}
+
+body.page-landlab .page-inner:has(.contact-form) .page-title {
+  margin-bottom: 1.5rem;
+}
+
+body.page-landlab .contact-lead {
+  text-align: left;
+}
+
+body.page-landlab .contact-form {
+  justify-content: flex-start;
+}
+
+body.page-landlab .field textarea {
+  min-height: 60px;
+}
+
+.landlab-application-heading {
+  margin: 0 0 1.25rem;
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+.choice-group {
+  margin: 0 0 1.5rem;
+  padding: 0;
+  border: 0;
+}
+
+.meetup-dates {
+  margin-top: 3.25rem;
+  margin-bottom: 3.75rem;
+}
+
+.choice-group legend {
+  margin: 0 0 0.85rem;
+  padding: 0;
+  font-size: 0.92rem;
+}
+
+.meetup-option {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 0 0 1.75rem;
+}
+
+.meetup-option:last-child {
+  margin-bottom: 0;
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 12px;
+  line-height: 1.65;
+  cursor: pointer;
+}
+
+.choice input[type="checkbox"] {
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+  accent-color: var(--ink);
+  flex: 0 0 auto;
+}
+
+.disclaimer-group {
+  margin-top: 0.5rem;
+}
+
+.choice-block {
+  align-items: flex-start;
+  margin: 0 0 1.25rem;
+}
+
+.choice-block:last-child {
+  margin-bottom: 0;
+}
+
+.choice-block input[type="checkbox"] {
+  margin-top: 0.2rem;
+}
+
+.choice-block span {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.choice-block strong {
+  font-weight: 600;
+}
+
 .page-inner:has(.contact-form) {
   max-width: 720px;
   margin: 0 auto;
@@ -1065,7 +1169,7 @@ body.page-home {
   font-size: 0.92rem;
 }
 
-.field input,
+.field input:not([type="checkbox"]):not([type="radio"]),
 .field textarea {
   width: 100%;
   border: 0;
@@ -1079,7 +1183,7 @@ body.page-home {
   transition: border-color 0.2s;
 }
 
-.field input:focus,
+.field input:not([type="checkbox"]):not([type="radio"]):focus,
 .field textarea:focus {
   border-bottom-color: #888;
 }

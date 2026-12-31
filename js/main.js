@@ -406,9 +406,60 @@
     if (button) button.disabled = true;
     if (note) note.textContent = 'Sending…';
 
+    const fieldValue = (name) => {
+      const el = form.querySelector(`[name="${name}"]`);
+      return el && 'value' in el ? String(el.value).trim() : '';
+    };
+
+    const name = fieldValue('name');
+    let message = '';
+
+    if (form.classList.contains('landlab-form')) {
+      const selectedDates = new Set(
+        Array.from(form.querySelectorAll('[name="meetup_date"]:checked')).map((el) => el.value)
+      );
+      const overnightDates = new Set(
+        Array.from(form.querySelectorAll('[name="overnight"]:checked')).map((el) => el.value)
+      );
+      const allDates = Array.from(form.querySelectorAll('[name="meetup_date"]')).map((el) => el.value);
+      const dateLines = allDates.map((date) => {
+        const applying = selectedDates.has(date) ? 'Yes' : 'No';
+        const overnight = overnightDates.has(date) ? 'Yes' : 'No';
+        return `- ${date}: ${applying} — Overnight stay: ${overnight}`;
+      });
+
+      message = [
+        `Full name: ${name}`,
+        `Email: ${fieldValue('email') || '—'}`,
+        `Instagram handle: ${fieldValue('instagram') || '—'}`,
+        '',
+        'Which meetup date(s) are you applying for?:',
+        ...dateLines,
+        '',
+        `Dietary restrictions or allergies: ${fieldValue('dietary') || '—'}`,
+        '',
+        `Why are you interested in LAND/LAB?: ${fieldValue('interest') || '—'}`,
+        '',
+        `What relevant expertise will you bring to LAND/LAB?: ${fieldValue('expertise') || '—'}`,
+        '',
+        `What are you hoping to gain through LAND/LAB?: ${fieldValue('gain') || '—'}`,
+        '',
+        `Anything else you'd like to share?: ${fieldValue('anything_else') || '—'}`,
+        '',
+        'Acknowledgements:',
+        `- Pre-Meetup Video Call: ${form.querySelector('[name="disclaimer_video"]')?.checked ? 'Agreed' : 'Not agreed'}`,
+        `- Off-Grid Conditions: ${form.querySelector('[name="disclaimer_conditions"]')?.checked ? 'Agreed' : 'Not agreed'}`,
+        `- Preparedness & Personal Responsibility: ${form.querySelector('[name="disclaimer_responsibility"]')?.checked ? 'Agreed' : 'Not agreed'}`,
+      ].join('\n');
+    } else {
+      const userMessage = form.message?.value?.trim() || '';
+      message = name ? `${name}\n\n${userMessage}` : userMessage;
+    }
+
     const body = {
       email: form.email?.value?.trim() || '',
-      message: form.message?.value?.trim() || '',
+      name,
+      message,
       _subject: form._subject?.value || 'Superbloom website contact',
       _gotcha: form._gotcha?.value || '',
     };

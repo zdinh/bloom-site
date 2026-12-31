@@ -9,6 +9,7 @@ const RESEND_API_URL = "https://api.resend.com/emails";
 const EMAIL_FROM = "Bloom <alerts@superbloom.company>";
 const CONTACT_TO = "zack@superbloom.company";
 const MAX_EMAIL_LEN = 254;
+const MAX_NAME_LEN = 200;
 const MAX_MESSAGE_LEN = 5000;
 
 const ALLOWED_ORIGINS = new Set([
@@ -102,12 +103,21 @@ Deno.serve(async (req) => {
   }
 
   const email = normalizeEmail(payload.email);
-  const message = String(payload.message ?? "").trim();
+  const name = String(payload.name ?? "").trim();
+  const incomingMessage = String(payload.message ?? "").trim();
+  const alreadyHasName = incomingMessage.startsWith(`${name}\n`) ||
+    incomingMessage.startsWith(`Full name: ${name}`);
+  const message = name && !alreadyHasName
+    ? `${name}\n\n${incomingMessage}`
+    : incomingMessage;
 
   if (!isValidEmail(email)) {
     return json(req, 400, { error: "invalid_email" });
   }
-  if (!message) {
+  if (name.length > MAX_NAME_LEN) {
+    return json(req, 400, { error: "name_too_long" });
+  }
+  if (!incomingMessage) {
     return json(req, 400, { error: "message_required" });
   }
   if (message.length > MAX_MESSAGE_LEN) {
@@ -116,9 +126,12 @@ Deno.serve(async (req) => {
 
   const subject = (payload._subject ?? "Superbloom website contact").trim() ||
     "Superbloom website contact";
+  const intro = subject === "LAND/LAB application"
+    ? "LAND/LAB Application"
+    : "New message from the Superbloom website contact form.";
 
   const text = [
-    "New message from the Superbloom website contact form.",
+    intro,
     "",
     `From: ${email}`,
     "",

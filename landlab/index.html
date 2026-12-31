@@ -41,31 +41,174 @@
   </nav>
 
   <main id="content">
-    <section id="contact" class="page" aria-label="Contact">
+    <section id="contact" class="page" aria-label="LAND/LAB">
       <div class="page-inner">
-        <h1 class="page-title">Contact us</h1>
+        <h1 class="page-title">LAND / LAB</h1>
+        <div class="contact-lead">
+          <p><strong>Thanks for your interest in LAND/LAB!</strong></p>
+          <p>
+            LAND/LAB is a monthly meetup for individuals interested in regenerative land care. LAND/LAB is located on
+            5 acres of high desert, an hour north of LA, at the unique intersection of the Antelope Valley Poppy
+            Preserve, Pacific Crest Trail, and California Aqueduct.
+          </p>
+          <p>
+            At LAND/LAB I'm working to bring back native plants, find uses for invasive grasses, and develop geospatial
+            techniques for regenerative land care. Come spend the day with like-minded individuals in the open desert,
+            exchange knowledge, explore nearby wildlife preserves, and, if you spend the night, join a little
+            dinner party.
+          </p>
+          <p>
+            Meetups are free and capped at six people to keep the experience intentional. Applications will be reviewed
+            in the order they are received. For everyone's safety, a video call prior to the meetup is mandatory. Once
+            you're accepted, I'll send further details.
+          </p>
+          <p>
+            I hope to see you at LAND/LAB!<br />
+            Sincerely,<br />
+            Zack Dinh
+          </p>
+        </div>
 
         <form
           id="contact-form"
-          class="contact-form"
+          class="contact-form landlab-form"
           action="https://rwpiuaaqoefpbnximrsq.supabase.co/functions/v1/contact"
           method="POST"
         >
-          <input type="hidden" name="_subject" value="Superbloom website contact" />
+          <input type="hidden" name="_subject" value="LAND/LAB application" />
           <div class="contact-fields">
+            <p class="landlab-application-heading"><strong>Application</strong></p>
             <div class="form-row">
               <div class="field">
-                <label for="email">Email</label>
+                <label for="name">Full name (required)</label>
+                <input id="name" name="name" type="text" required autocomplete="name" />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="field">
+                <label for="email">Email (required)</label>
                 <input id="email" name="email" type="email" required autocomplete="email" />
               </div>
             </div>
 
             <div class="form-row">
               <div class="field">
-                <label for="message">Message</label>
-                <textarea id="message" name="message" required></textarea>
+                <label for="instagram">Instagram handle</label>
+                <input id="instagram" name="instagram" type="text" autocomplete="off" />
               </div>
             </div>
+
+            <fieldset class="choice-group meetup-dates">
+              <legend>Which meetup date(s) are you applying for?</legend>
+
+              <div class="meetup-option">
+                <label class="choice">
+                  <input type="checkbox" name="meetup_date" value="Jan 30, 2027" />
+                  Jan 30, 2027
+                </label>
+                <label class="choice">
+                  <input type="checkbox" name="overnight" value="Jan 30, 2027" />
+                  Overnight stay
+                </label>
+              </div>
+
+              <div class="meetup-option">
+                <label class="choice">
+                  <input type="checkbox" name="meetup_date" value="Feb 27, 2027" />
+                  Feb 27, 2027
+                </label>
+                <label class="choice">
+                  <input type="checkbox" name="overnight" value="Feb 27, 2027" />
+                  Overnight stay
+                </label>
+              </div>
+
+              <div class="meetup-option">
+                <label class="choice">
+                  <input type="checkbox" name="meetup_date" value="Mar 27, 2027" />
+                  Mar 27, 2027
+                </label>
+                <label class="choice">
+                  <input type="checkbox" name="overnight" value="Mar 27, 2027" />
+                  Overnight stay
+                </label>
+              </div>
+
+              <div class="meetup-option">
+                <label class="choice">
+                  <input type="checkbox" name="meetup_date" value="May 29, 2027" />
+                  May 29, 2027
+                </label>
+                <label class="choice">
+                  <input type="checkbox" name="overnight" value="May 29, 2027" />
+                  Overnight stay
+                </label>
+              </div>
+            </fieldset>
+
+            <div class="form-row">
+              <div class="field">
+                <label for="dietary">Dietary restrictions or allergies?</label>
+                <textarea id="dietary" name="dietary"></textarea>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="field">
+                <label for="interest">Why are you interested in LAND/LAB?</label>
+                <textarea id="interest" name="interest"></textarea>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="field">
+                <label for="expertise">What relevant expertise will you bring to LAND/LAB?</label>
+                <textarea id="expertise" name="expertise"></textarea>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="field">
+                <label for="gain">What are you hoping to gain through LAND/LAB?</label>
+                <textarea id="gain" name="gain"></textarea>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="field">
+                <label for="anything_else">Anything else you'd like to share?</label>
+                <textarea id="anything_else" name="anything_else"></textarea>
+              </div>
+            </div>
+
+            <fieldset class="choice-group disclaimer-group">
+              <legend>Acknowledgements</legend>
+
+              <label class="choice choice-block">
+                <input type="checkbox" name="disclaimer_video" value="yes" required />
+                <span>
+                  <strong>1. Pre-Meetup Video Call</strong>
+                  I understand that a brief pre-meetup video call is required to confirm my spot and ensure safety for everyone.
+                </span>
+              </label>
+
+              <label class="choice choice-block">
+                <input type="checkbox" name="disclaimer_conditions" value="yes" required />
+                <span>
+                  <strong>2. Off-Grid Conditions</strong>
+                  I understand that LAND/LAB is in a remote high-desert location with uneven terrain, variable weather, and minimal infrastructure. There is limited potable water and no flush toilets on site. The nearest facility with running water and flush toilets is 2 miles away and is only open from 8:00 AM to 8:00 PM.
+                </span>
+              </label>
+
+              <label class="choice choice-block">
+                <input type="checkbox" name="disclaimer_responsibility" value="yes" required />
+                <span>
+                  <strong>3. Preparedness &amp; Personal Responsibility</strong>
+                  I understand that while cell service is typically reliable, it is not guaranteed. I will come prepared with adequate water, appropriate clothing, and sturdy footwear. I acknowledge that I am responsible for my own safety and well-being during the meetup.
+                </span>
+              </label>
+            </fieldset>
           </div>
 
           <div class="hp" aria-hidden="true">
