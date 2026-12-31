@@ -10,6 +10,7 @@ Static marketing site for Superbloom Geographics, hosted on GitHub Pages at [sup
 - `bloom.html` — Bloom platform
 - `about.html` — About + projects
 - `contact.html` — Redirects to `index.html#contact`
+- `landlab/` — LAND/LAB page (`/landlab`)
 
 ## Local preview
 

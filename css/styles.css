@@ -357,6 +357,11 @@ main {
   scroll-margin-top: 0;
 }
 
+/* Standalone LAND/LAB page: no preceding section, so skip the contact divider. */
+body.page-landlab #contact::before {
+  display: none;
+}
+
 .page-inner {
   max-width: var(--max);
   margin: 0 auto;
