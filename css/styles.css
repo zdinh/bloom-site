@@ -1021,6 +1021,10 @@ body.page-landlab .page-inner:has(.contact-form) .page-title {
   margin-bottom: 1.5rem;
 }
 
+body.page-landlab .landlab-hero {
+  margin: 0 0 1.5rem;
+}
+
 body.page-landlab .contact-lead {
   text-align: left;
 }
