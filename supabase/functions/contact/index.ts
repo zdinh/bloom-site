@@ -23,15 +23,78 @@ const ALLOWED_ORIGINS = new Set([
   "http://127.0.0.1:5000",
 ]);
 
+const ALLOWED_REDIRECT_HOSTS = new Set([
+  "superbloom.company",
+  "www.superbloom.company",
+  "site.superbloom.company",
+  "zdinh.github.io",
+  "localhost",
+  "127.0.0.1",
+]);
+
 function corsHeaders(req: Request): HeadersInit {
   const origin = req.headers.get("Origin") ?? "";
-  const allow = ALLOWED_ORIGINS.has(origin) ? origin : "https://www.superbloom.company";
+  // Instagram/Facebook in-app browsers sometimes send Origin: null.
+  // This public form uses no cookies, so * is a safe fallback.
+  const allow = ALLOWED_ORIGINS.has(origin) ? origin : "*";
   return {
     "Access-Control-Allow-Origin": allow,
     "Access-Control-Allow-Methods": "POST, OPTIONS",
-    "Access-Control-Allow-Headers": "content-type, authorization, apikey, x-client-info",
+    "Access-Control-Allow-Headers":
+      "accept, content-type, authorization, apikey, x-client-info",
     Vary: "Origin",
   };
+}
+
+function wantsHtml(req: Request): boolean {
+  const contentType = (req.headers.get("Content-Type") ?? "").toLowerCase();
+  const accept = (req.headers.get("Accept") ?? "").toLowerCase();
+  return !contentType.includes("application/json") &&
+    !accept.includes("application/json");
+}
+
+function safeReturnUrl(raw: string, ok: boolean): string {
+  const fallback = new URL("https://superbloom.company/");
+  fallback.searchParams.set(ok ? "sent" : "error", "1");
+  try {
+    const url = new URL(raw);
+    if (!ALLOWED_REDIRECT_HOSTS.has(url.hostname)) return fallback.toString();
+    if (
+      url.hostname === "zdinh.github.io" &&
+      !url.pathname.startsWith("/bloom-site")
+    ) {
+      return fallback.toString();
+    }
+    const hash = /^#[\w-]+$/.test(url.hash) ? url.hash : "";
+    url.search = "";
+    url.hash = "";
+    url.searchParams.set(ok ? "sent" : "error", "1");
+    return `${url.toString()}${hash}`;
+  } catch {
+    return fallback.toString();
+  }
+}
+
+function respond(
+  req: Request,
+  status: number,
+  body: Record<string, unknown>,
+  payload: Record<string, string> = {},
+): Response {
+  if (wantsHtml(req) && req.method === "POST") {
+    const redirect = safeReturnUrl(
+      payload._redirect || req.headers.get("Referer") || "",
+      status >= 200 && status < 300,
+    );
+    return new Response(null, {
+      status: 303,
+      headers: {
+        ...corsHeaders(req),
+        Location: redirect,
+      },
+    });
+  }
+  return json(req, status, body);
 }
 
 function json(req: Request, status: number, body: Record<string, unknown>): Response {
@@ -86,20 +149,20 @@ Deno.serve(async (req) => {
 
   if (!apiKey) {
     console.error("contact: missing RESEND_API_KEY");
-    return json(req, 503, { error: "email_not_configured" });
+    return respond(req, 503, { error: "email_not_configured" });
   }
 
   let payload: Record<string, string>;
   try {
     payload = await readPayload(req);
   } catch {
-    return json(req, 400, { error: "invalid_body" });
+    return respond(req, 400, { error: "invalid_body" });
   }
 
   // Honeypot — bots fill hidden fields; humans leave them empty.
   const gotcha = (payload._gotcha ?? payload.company ?? payload.website ?? "").trim();
   if (gotcha) {
-    return json(req, 200, { ok: true });
+    return respond(req, 200, { ok: true }, payload);
   }
 
   const email = normalizeEmail(payload.email);
@@ -112,16 +175,16 @@ Deno.serve(async (req) => {
     : incomingMessage;
 
   if (!isValidEmail(email)) {
-    return json(req, 400, { error: "invalid_email" });
+    return respond(req, 400, { error: "invalid_email" }, payload);
   }
   if (name.length > MAX_NAME_LEN) {
-    return json(req, 400, { error: "name_too_long" });
+    return respond(req, 400, { error: "name_too_long" }, payload);
   }
   if (!incomingMessage) {
-    return json(req, 400, { error: "message_required" });
+    return respond(req, 400, { error: "message_required" }, payload);
   }
   if (message.length > MAX_MESSAGE_LEN) {
-    return json(req, 400, { error: "message_too_long" });
+    return respond(req, 400, { error: "message_too_long" }, payload);
   }
 
   const subject = (payload._subject ?? "Superbloom website contact").trim() ||
@@ -169,12 +232,12 @@ Deno.serve(async (req) => {
     if (!res.ok) {
       const detail = (await res.text()).slice(0, 500);
       console.error("contact: Resend rejected", res.status, detail);
-      return json(req, 502, { error: "send_failed" });
+      return respond(req, 502, { error: "send_failed" }, payload);
     }
 
-    return json(req, 200, { ok: true });
+    return respond(req, 200, { ok: true }, payload);
   } catch (err) {
     console.error("contact: send exception", err);
-    return json(req, 502, { error: "send_failed" });
+    return respond(req, 502, { error: "send_failed" }, payload);
   }
 });

@@ -417,8 +417,10 @@
       };
     };
 
+    // Keep controls where they first appear (based on the opening slide).
+    // Later portrait images are contain-fitted and would otherwise pull buttons inward.
     const placeControls = () => {
-      const slide = slides[index];
+      const slide = slides[0];
       if (!slide || !prevBtn || !nextBtn) return;
       const carouselRect = landlabCarousel.getBoundingClientRect();
       const imageRect = paintedRect(slide);
@@ -433,12 +435,11 @@
       slides.forEach((slide, i) => {
         slide.hidden = i !== index;
       });
-      placeControls();
     };
 
     prevBtn?.addEventListener('click', () => showSlide(index - 1));
     nextBtn?.addEventListener('click', () => showSlide(index + 1));
-    slides.forEach((slide) => slide.addEventListener('load', placeControls));
+    slides[0]?.addEventListener('load', placeControls);
     window.addEventListener('resize', placeControls);
     placeControls();
 
@@ -481,33 +482,43 @@
     );
   }
 
+  // Instagram's in-app browser injects this callback on pages with forms.
+  window._AutofillCallbackHandler = window._AutofillCallbackHandler || function () {};
+
   // Contact form → Supabase Edge Function → Resend
   const form = document.querySelector('.contact-form');
-  form?.addEventListener('submit', async (event) => {
-    event.preventDefault();
+  if (form) {
     const note = document.querySelector('.contact-submit .form-note');
     const button = document.querySelector('.contact-submit button[type="submit"]');
-    const endpoint = (form.getAttribute('action') || '').trim();
-    if (!endpoint || endpoint.includes('FORM_ID') || endpoint.includes('formspree.io')) {
-      if (note) {
-        note.textContent =
-          'Contact form is not configured yet. Deploy the Supabase contact function.';
-      }
-      return;
-    }
-
-    if (button) button.disabled = true;
-    if (note) note.textContent = 'Sending…';
+    const isLandlab = form.classList.contains('landlab-form');
+    const draftKey = `superbloom-form:${location.pathname}`;
+    const sentCopy = isLandlab
+      ? 'Thanks — your application was sent.'
+      : 'Thanks — your message was sent.';
 
     const fieldValue = (name) => {
       const el = form.querySelector(`[name="${name}"]`);
       return el && 'value' in el ? String(el.value).trim() : '';
     };
 
-    const name = fieldValue('name');
-    let message = '';
+    const setFieldValue = (name, value) => {
+      let el = form.querySelector(`[name="${name}"]`);
+      if (!el) {
+        el = document.createElement('input');
+        el.type = 'hidden';
+        el.name = name;
+        form.appendChild(el);
+      }
+      el.value = value;
+    };
 
-    if (form.classList.contains('landlab-form')) {
+    const buildMessage = () => {
+      const name = fieldValue('name');
+      if (!isLandlab) {
+        const userMessage = fieldValue('message');
+        return name ? `${name}\n\n${userMessage}` : userMessage;
+      }
+
       const selectedDates = new Set(
         Array.from(form.querySelectorAll('[name="meetup_date"]:checked')).map((el) => el.value)
       );
@@ -521,7 +532,7 @@
         return `- ${date}: ${applying} — Overnight stay: ${overnight}`;
       });
 
-      message = [
+      return [
         `Full name: ${name}`,
         `Email: ${fieldValue('email') || '—'}`,
         `Instagram handle: ${fieldValue('instagram') || '—'}`,
@@ -544,38 +555,168 @@
         `- Off-Grid Conditions: ${form.querySelector('[name="disclaimer_conditions"]')?.checked ? 'Agreed' : 'Not agreed'}`,
         `- Preparedness & Personal Responsibility: ${form.querySelector('[name="disclaimer_responsibility"]')?.checked ? 'Agreed' : 'Not agreed'}`,
       ].join('\n');
-    } else {
-      const userMessage = form.message?.value?.trim() || '';
-      message = name ? `${name}\n\n${userMessage}` : userMessage;
-    }
-
-    const body = {
-      email: form.email?.value?.trim() || '',
-      name,
-      message,
-      _subject: form._subject?.value || 'Superbloom website contact',
-      _gotcha: form._gotcha?.value || '',
     };
 
-    try {
-      const response = await fetch(endpoint, {
+    const currentReturnUrl = () =>
+      isLandlab
+        ? `${location.origin}${location.pathname}`
+        : `${location.origin}${location.pathname}#contact`;
+
+    const syncHiddenFields = () => {
+      if (isLandlab) setFieldValue('message', buildMessage());
+      setFieldValue('_redirect', currentReturnUrl());
+    };
+
+    const saveDraft = () => {
+      const data = {};
+      Array.from(form.elements).forEach((el) => {
+        if (!el.name || el.name === '_gotcha' || el.type === 'hidden') return;
+        if (el.type === 'checkbox') data[`${el.name}::${el.value}`] = el.checked;
+        else data[el.name] = el.value;
+      });
+      try {
+        sessionStorage.setItem(draftKey, JSON.stringify(data));
+      } catch {
+        /* Instagram private mode can block storage */
+      }
+    };
+
+    const restoreDraft = () => {
+      let data = null;
+      try {
+        data = JSON.parse(sessionStorage.getItem(draftKey) || 'null');
+      } catch {
+        data = null;
+      }
+      if (!data || typeof data !== 'object') return;
+      Array.from(form.elements).forEach((el) => {
+        if (!el.name || el.name === '_gotcha' || el.type === 'hidden') return;
+        if (el.type === 'checkbox') {
+          const key = `${el.name}::${el.value}`;
+          if (key in data) el.checked = Boolean(data[key]);
+        } else if (el.name in data) {
+          el.value = data[el.name];
+        }
+      });
+    };
+
+    const clearDraft = () => {
+      try {
+        sessionStorage.removeItem(draftKey);
+      } catch {
+        /* ignore */
+      }
+    };
+
+    const showSent = () => {
+      form.reset();
+      clearDraft();
+      if (note) note.textContent = sentCopy;
+    };
+
+    const cleanStatusParams = () => {
+      const params = new URLSearchParams(location.search);
+      const sent = params.get('sent') === '1';
+      const error = params.get('error') === '1';
+      if (!sent && !error) return { sent, error };
+      params.delete('sent');
+      params.delete('error');
+      const next = `${location.pathname}${params.toString() ? `?${params}` : ''}${location.hash}`;
+      history.replaceState(null, '', next);
+      return { sent, error };
+    };
+
+    const status = cleanStatusParams();
+    if (status.sent) showSent();
+    else {
+      restoreDraft();
+      if (status.error && note) note.textContent = 'Something went wrong. Please try again.';
+    }
+    if ((status.sent || status.error) && !isLandlab) {
+      requestAnimationFrame(() => {
+        document.getElementById('contact')?.scrollIntoView();
+      });
+    }
+    syncHiddenFields();
+
+    form.addEventListener('input', () => {
+      saveDraft();
+      syncHiddenFields();
+    });
+    form.addEventListener('change', () => {
+      saveDraft();
+      syncHiddenFields();
+    });
+
+    const postJson = (endpoint, body) =>
+      fetch(endpoint, {
         method: 'POST',
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json',
         },
         body: JSON.stringify(body),
+      }).then((response) => response.ok);
+
+    const postJsonXhr = (endpoint, body) =>
+      new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', endpoint);
+        xhr.setRequestHeader('Accept', 'application/json');
+        xhr.setRequestHeader('Content-Type', 'application/json');
+        xhr.onload = () => resolve(xhr.status >= 200 && xhr.status < 300);
+        xhr.onerror = () => reject(new Error('xhr failed'));
+        xhr.send(JSON.stringify(body));
       });
-      if (response.ok) {
-        form.reset();
-        if (note) note.textContent = 'Thanks — your message was sent.';
-      } else {
-        if (note) note.textContent = 'Something went wrong. Please try again.';
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const endpoint = (form.getAttribute('action') || '').trim();
+      if (!endpoint || endpoint.includes('FORM_ID') || endpoint.includes('formspree.io')) {
+        if (note) {
+          note.textContent =
+            'Contact form is not configured yet. Deploy the Supabase contact function.';
+        }
+        return;
       }
-    } catch {
-      if (note) note.textContent = 'Something went wrong. Please try again.';
-    } finally {
-      if (button) button.disabled = false;
-    }
-  });
+
+      if (button) button.disabled = true;
+      if (note) note.textContent = 'Sending…';
+
+      const name = fieldValue('name');
+      const message = buildMessage();
+      syncHiddenFields();
+      saveDraft();
+
+      const body = {
+        email: fieldValue('email'),
+        name,
+        message,
+        _subject: fieldValue('_subject') || 'Superbloom website contact',
+        _gotcha: fieldValue('_gotcha'),
+        _redirect: currentReturnUrl(),
+      };
+
+      try {
+        let ok = false;
+        try {
+          ok = await postJson(endpoint, body);
+        } catch {
+          try {
+            ok = await postJsonXhr(endpoint, body);
+          } catch {
+            // Cross-origin fetch is unreliable in the Instagram browser.
+            HTMLFormElement.prototype.submit.call(form);
+            return;
+          }
+        }
+        if (ok) showSent();
+        else if (note) note.textContent = 'Something went wrong. Please try again.';
+      } catch {
+        if (note) note.textContent = 'Something went wrong. Please try again.';
+      } finally {
+        if (button && button.disabled) button.disabled = false;
+      }
+    });
+  }
 })();

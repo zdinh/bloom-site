@@ -373,7 +373,7 @@ body.page-landlab #contact::before {
   min-height: calc(100vh - var(--header-h) - 6.5rem);
 }
 
-.page-inner:has(.btn-wrap-center) > .btn-wrap-center {
+.page-inner:has(.btn-wrap-center) .btn-wrap-center {
   margin-top: auto;
   padding-top: 2.5rem;
 }
@@ -1283,6 +1283,14 @@ body.page-landlab .field textarea {
 
 .field textarea {
   min-height: 120px;
+}
+
+/* iOS zooms focused fields when text is under 16px. Keep the 12px look on desktop. */
+@media (max-width: 899px) {
+  .field input:not([type="checkbox"]):not([type="radio"]),
+  .field textarea {
+    font-size: 16px;
+  }
 }
 
 .form-actions {

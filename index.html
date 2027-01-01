@@ -6,7 +6,8 @@
   <title>Superbloom Geographics</title>
   <meta name="description" content="Geospatial support for site analysis and environmental monitoring." />
   <link rel="icon" href="assets/favicon.ico" />
-  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/styles.css?v=mobile-field-16" />
+  <script>window._AutofillCallbackHandler = window._AutofillCallbackHandler || function () {};</script>
 </head>
 <body class="page-home">
   <a class="skip-link" href="#story">Skip to Content</a>
@@ -380,8 +381,10 @@
           class="contact-form"
           action="https://rwpiuaaqoefpbnximrsq.supabase.co/functions/v1/contact"
           method="POST"
+          accept-charset="UTF-8"
         >
           <input type="hidden" name="_subject" value="Superbloom website contact" />
+          <input type="hidden" name="_redirect" value="https://superbloom.company/#contact" />
           <div class="contact-fields">
             <div class="form-row">
               <div class="field">
@@ -409,12 +412,12 @@
             <label for="_gotcha">Company</label>
             <input id="_gotcha" name="_gotcha" type="text" tabindex="-1" autocomplete="off" />
           </div>
-        </form>
 
-        <div class="btn-wrap btn-wrap-center contact-submit">
-          <button class="btn" type="submit" form="contact-form">Submit</button>
-          <p class="form-note" role="status" aria-live="polite"></p>
-        </div>
+          <div class="btn-wrap btn-wrap-center contact-submit">
+            <button class="btn" type="submit">Submit</button>
+            <p class="form-note" role="status" aria-live="polite"></p>
+          </div>
+        </form>
       </div>
     </section>
   </main>
@@ -422,6 +425,6 @@
   <footer class="site-footer">
     <p>&copy; Superbloom Geographics</p>
   </footer>
-  <script src="js/main.js"></script>
+  <script src="js/main.js?v=ig-form-2"></script>
 </body>
 </html>

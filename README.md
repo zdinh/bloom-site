@@ -98,4 +98,5 @@ Endpoint: `https://rwpiuaaqoefpbnximrsq.supabase.co/functions/v1/contact`
 
 - Reply-To on the outbound email is the visitor’s address.
 - A hidden honeypot field (`_gotcha`) drops obvious bot spam.
-- CORS allows `site.superbloom.company`, `zdinh.github.io`, `www.superbloom.company`, `superbloom.company`, and common localhost preview ports.
+- CORS allows `site.superbloom.company`, `zdinh.github.io`, `www.superbloom.company`, `superbloom.company`, and common localhost preview ports. Instagram and Facebook in-app browsers sometimes send `Origin: null`; those requests get `Access-Control-Allow-Origin: *`.
+- If the in-app browser blocks the JavaScript POST, the form falls back to a normal HTML POST. The contact function then redirects back to the page with `?sent=1` or `?error=1`. Deploy the function after changing `supabase/functions/contact/index.ts`.
